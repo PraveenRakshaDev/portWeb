@@ -242,6 +242,14 @@ const FAQ = [
   ["How long does a project take?", "It depends on scope. A simple site is quicker than a booking system or portal. After a short call I give you a clear timeline and a written plan."],
   ["Do you support the site after launch?", "Yes. I offer ongoing support for fixes, updates and new features, and I leave handover notes so your team can manage day to day."],
   ["Can you work with clients outside India?", "Yes. My two school websites are for Singapore clients, delivered fully remotely."],
+  ["How much does a website cost?", "It depends on the pages, features and whether you need a CMS or custom functionality. I quote after a short call, with a clear scope so there are no surprises."],
+  ["Will my website work on phones?", "Yes. Every site is built mobile-first and tested on phones, tablets and desktops."],
+  ["Can you redesign or fix my existing website?", "Yes. I can modernise the look, speed it up, fix problems, or rebuild it in React while keeping your content."],
+  ["Will people find my site on Google?", "I build with SEO basics in place: clean structure, fast loading, page titles, descriptions and sharing previews. Ranking also depends on your content and competition over time."],
+  ["Can you take online payments or bookings?", "Yes. I build booking systems, online ordering, and payment integrations, depending on what suits your business."],
+  ["Who owns the website and the code?", "You own your website and content. I hand over everything you need to manage it, and we agree the details in writing before starting."],
+  ["What do I need to get started?", "Just a short description of your business and goals. If you have a logo, photos or an existing site, share those too, and I will guide you on the rest."],
+  ["What if I need changes after launch?", "Small fixes and updates are easy to arrange, and larger additions can be scoped as new work. You will always know the cost before I start."],
 ];
 
 function Faq() {
@@ -863,4 +871,9 @@ body{place-items:initial!important;overflow-x:hidden}
 /* Contact heading: always white on the dark section */
 .pf .contact h2,
 .pf .contact .contact-l h2 { color: #fff !important; }
+
+/* Stats: big numbers (the count-up span was inheriting the small caption style) */
+.pf .facts b{font-size:clamp(2.2rem,4.5vw,3.4rem);line-height:1.05;margin-bottom:6px;color:var(--ink)}
+.pf .facts b span{font:inherit;color:inherit;max-width:none;display:inline}
+.pf .facts div>span{font-size:.95rem;color:var(--mute);max-width:24ch}
 `;
