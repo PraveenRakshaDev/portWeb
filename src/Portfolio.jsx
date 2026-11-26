@@ -5,8 +5,8 @@ const ME = {
   name: "Praveen Kumar",
   role: "Freelance full stack developer · React + Python",
   email: "sonupspraveen@gmail.com",
-  github: "https://github.com/PraVeen05jesi",
-  linkedin: "https://www.linkedin.com/in/praveen-kumar-sonu05/",
+  github: "https://github.com/your-handle",
+  linkedin: "https://linkedin.com/in/your-handle",
   years: 3,
 };
 
@@ -14,7 +14,7 @@ const INDUSTRIES = [
   { name: "Automotive", a: "#E5332A", head: "Find the car that fits your life", cta: "Book a test drive", needs: ["Live inventory", "Finance calculator", "Service booking"] },
   { name: "Medical", a: "#0E9F8E", head: "Care you can book in a minute", cta: "Book appointment", needs: ["Doctor profiles", "Patient portal", "Reminders"] },
   { name: "Travel", a: "#F08A24", head: "Your next trip starts here", cta: "Plan my trip", needs: ["Itinerary builder", "Online booking", "Secure payments"] },
-  { name: "Education", a: "#2F5BFF", head: "Learning that grows with every child", cta: "Book a school tour", needs: ["Admissions", "CMS for staff", "Parent portal"], done: true },
+  { name: "Education", a: "#2F5BFF", head: "Learning that grows with every child", cta: "Book a visit", needs: ["Admissions", "CMS for staff", "Parent portal"], done: true },
   { name: "Retail", a: "#8B5CF6", head: "Shop the new season", cta: "Shop now", needs: ["Catalogue", "Cart and checkout", "Order dashboard"] },
   { name: "Real estate", a: "#1F7A5A", head: "Homes worth coming back to", cta: "View listings", needs: ["Search and filters", "Map listings", "Enquiry tracking"] },
   { name: "Food", a: "#D6336C", head: "Fresh, fast, at your door", cta: "Order now", needs: ["Menu manager", "Online ordering", "Kitchen dashboard"] },
@@ -22,27 +22,27 @@ const INDUSTRIES = [
 
 const PROJECTS = [
   {
-    name: "Kindle Kids International School",
+    name: "Kindle Kids International",
     url: "https://kindlekids.sg/",
     host: "kindlekids.sg",
-    tag: "Education · Singapore",
-    blurb: "A Cambridge curriculum school needed a site parents could trust and staff could update without a developer. I designed, built and shipped it alone, with a custom CMS behind it.",
+    tag: "Custom CMS website · Singapore",
+    blurb: "A multi-page website for an international organisation in Singapore, built to earn visitors' trust and to be easy for staff to update without a developer. I designed, built and shipped it alone, with a custom CMS behind it.",
     did: ["UI design and React front end", "Python back end and database", "CMS for pages and news"],
     tint: "#FFB627",
   },
   {
-    name: "Olympiad International School",
+    name: "Olympiad International",
     url: "https://olympiad.edu.sg/",
     host: "olympiad.edu.sg",
-    tag: "Education · Singapore",
-    blurb: "A second Singapore school, a second solo build. I fitted the structure, content types and CMS to this school's own programmes.",
+    tag: "Custom CMS website · Singapore",
+    blurb: "A second Singapore client, a second solo build. I fitted the structure, content types and CMS to their own programmes and audience.",
     did: ["Responsive, content-led design", "Admin panel for non-technical staff", "Deployment and ongoing support"],
     tint: "#2F5BFF",
   },
 ];
 
 const SERVICES = [
-  ["Websites with a CMS", "Edit pages, news, menus and listings yourself, no developer needed.", "Clinics, schools, hotels"],
+  ["Websites with a CMS", "Edit pages, news, menus and listings yourself, no developer needed.", "Clinics, hotels, local businesses"],
   ["Booking and scheduling", "Appointments, test drives, tours and tables, with reminders.", "Clinics, garages, travel"],
   ["Dashboards and admin tools", "Orders, leads and numbers in one clear place.", "Retail, logistics, property"],
   ["Customer portals", "Logins, accounts, documents and history for your customers.", "Healthcare, finance, education"],
@@ -236,12 +236,12 @@ const PACKAGES = [
 ];
 
 const FAQ = [
-  ["Which industries do you work with?", "Any. I have delivered education sites, and the same approach applies to automotive, medical, travel, retail, real estate, food and more. I start by learning how your business works, then design features around your customers."],
+  ["Which industries do you work with?", "Any. I have delivered client websites with custom CMS, and the same approach applies to automotive, medical, travel, retail, real estate, food and more. I start by learning how your business works, then design features around your customers."],
   ["Can I edit the website myself?", "Yes. Most projects include a custom CMS, so you or your staff can update pages, news, listings and menus without touching code."],
   ["Do you handle hosting and launch?", "Yes. I deploy the site, connect your domain and make sure everything is tested before it goes live."],
   ["How long does a project take?", "It depends on scope. A simple site is quicker than a booking system or portal. After a short call I give you a clear timeline and a written plan."],
   ["Do you support the site after launch?", "Yes. I offer ongoing support for fixes, updates and new features, and I leave handover notes so your team can manage day to day."],
-  ["Can you work with clients outside India?", "Yes. My two school websites are for Singapore clients, delivered fully remotely."],
+  ["Can you work with clients outside India?", "Yes. My recent websites are for Singapore clients, delivered fully remotely."],
   ["How much does a website cost?", "It depends on the pages, features and whether you need a CMS or custom functionality. I quote after a short call, with a clear scope so there are no surprises."],
   ["Will my website work on phones?", "Yes. Every site is built mobile-first and tested on phones, tablets and desktops."],
   ["Can you redesign or fix my existing website?", "Yes. I can modernise the look, speed it up, fix problems, or rebuild it in React while keeping your content."],
@@ -336,7 +336,7 @@ export default function Portfolio() {
 
         <section className="facts" aria-label="At a glance">
           <div><b><Count to={7} suffix="+" /></b><span>industries I can build for</span></div>
-          <div><b><Count to={2} /></b><span>international school sites built solo</span></div>
+          <div><b><Count to={2} /></b><span>live client websites built solo</span></div>
           <div><b><Count to={ME.years} /> years</b><span>freelance full stack work</span></div>
           <div><b>CMS</b><span>editors your team can use</span></div>
         </section>
@@ -384,7 +384,7 @@ export default function Portfolio() {
             <h2>A developer who owns the whole build</h2>
             <p>
               I am {ME.name}, a freelance full stack developer. Over {ME.years} years I have built and shipped websites and
-              web apps from interface to database. My latest work is two international school websites in Singapore,
+              web apps from interface to database. My latest work is two client websites in Singapore,
               each designed, coded, deployed and handed over with a custom CMS, by me alone.
             </p>
             <p>
