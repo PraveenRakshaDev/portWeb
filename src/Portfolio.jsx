@@ -5,7 +5,7 @@ const ME = {
   name: "Praveen Kumar",
   role: "Freelance full stack developer · React + Python",
   email: "sonupspraveen@gmail.com",
-  github: "https://github.com/PraveenRakshaDev",
+  github: "https://github.com/PraVeen05jesi",
   linkedin: "https://www.linkedin.com/in/praveen-kumar-sonu05/",
   years: 3,
 };
