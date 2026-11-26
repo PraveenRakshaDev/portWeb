@@ -5,8 +5,8 @@ const ME = {
   name: "Praveen Kumar",
   role: "Freelance full stack developer · React + Python",
   email: "sonupspraveen@gmail.com",
-  github: "https://github.com/your-handle",
-  linkedin: "https://linkedin.com/in/your-handle",
+  github: "https://github.com/PraveenRakshaDev",
+  linkedin: "https://www.linkedin.com/in/praveen-kumar-sonu05/",
   years: 3,
 };
 
@@ -859,4 +859,8 @@ body{place-items:initial!important;overflow-x:hidden}
   .cform{padding:18px}
   .totop{right:12px;bottom:12px}
 }
+
+/* Contact heading: always white on the dark section */
+.pf .contact h2,
+.pf .contact .contact-l h2 { color: #fff !important; }
 `;
