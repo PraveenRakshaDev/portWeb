@@ -159,25 +159,158 @@ function LivePreview({ url, host }) {
   );
 }
 
+/* ───────── Helpers: scroll reveal, count-up, progress ───────── */
+function useInView() {
+  const ref = useRef(null);
+  const [v, setV] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") { setV(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setV(true); io.disconnect(); } }, { threshold: 0.12 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return [ref, v];
+}
+
+function R({ as: T = "div", d = 0, className = "", style, children, ...rest }) {
+  const [ref, v] = useInView();
+  return (
+    <T ref={ref} className={`rv ${v ? "in" : ""} ${className}`} style={{ ...style, animationDelay: `${d}ms` }} {...rest}>
+      {children}
+    </T>
+  );
+}
+
+function Count({ to, suffix = "" }) {
+  const [ref, v] = useInView();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!v) return;
+    let id;
+    const t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min((t - t0) / 1300, 1);
+      setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) id = requestAnimationFrame(step);
+    };
+    id = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(id);
+  }, [v, to]);
+  return <span ref={ref}>{n}{suffix}</span>;
+}
+
+function Progress() {
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const on = () => {
+      const h = document.documentElement;
+      setP(h.scrollTop / Math.max(h.scrollHeight - h.clientHeight, 1));
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  return (
+    <>
+      <div className="prog" style={{ transform: `scaleX(${p})` }} />
+      <a href="#top" className={"totop" + (p > 0.12 ? " show" : "")} aria-label="Back to top">↑</a>
+    </>
+  );
+}
+
+const TECH = ["React", "Python", "Django", "FastAPI", "Flask", "PostgreSQL", "MySQL", "MongoDB", "Redis", "REST APIs", "Custom CMS", "Git"];
+
+const WHY = [
+  ["One person, whole build", "Design, front end, back end, database and deployment all come from me, so nothing gets lost between teams."],
+  ["You own your content", "Every site gets a CMS shaped around your team, so updates never wait for a developer."],
+  ["Clear communication", "A written plan up front, regular progress updates, and one direct line to the person writing the code."],
+  ["Handover, not hand-off", "A walkthrough and notes at launch, plus support after, so you are never left guessing."],
+];
+
+const PACKAGES = [
+  { name: "Launch site", line: "A fast, professional website that gets your business found.", items: ["Responsive, custom design", "Enquiry and contact forms", "SEO basics and speed tuning", "Deployment and launch"] },
+  { name: "Site + CMS", line: "Everything in Launch, plus control over your own content.", items: ["Custom CMS with user roles", "Pages, news, listings or menus", "Staff training and handover notes", "Post-launch support"], pop: true },
+  { name: "Custom web app", line: "Software built around how your business actually runs.", items: ["Booking, portals and dashboards", "Payments and invoicing", "APIs and integrations", "Python back end, any database"] },
+];
+
+const FAQ = [
+  ["Which industries do you work with?", "Any. I have delivered education sites, and the same approach applies to automotive, medical, travel, retail, real estate, food and more. I start by learning how your business works, then design features around your customers."],
+  ["Can I edit the website myself?", "Yes. Most projects include a custom CMS, so you or your staff can update pages, news, listings and menus without touching code."],
+  ["Do you handle hosting and launch?", "Yes. I deploy the site, connect your domain and make sure everything is tested before it goes live."],
+  ["How long does a project take?", "It depends on scope. A simple site is quicker than a booking system or portal. After a short call I give you a clear timeline and a written plan."],
+  ["Do you support the site after launch?", "Yes. I offer ongoing support for fixes, updates and new features, and I leave handover notes so your team can manage day to day."],
+  ["Can you work with clients outside India?", "Yes. My two school websites are for Singapore clients, delivered fully remotely."],
+];
+
+function Faq() {
+  const [open, setOpen] = useState(0);
+  return (
+    <div className="faqs">
+      {FAQ.map(([q, a], i) => (
+        <R key={q} d={i * 70} className={"faq" + (open === i ? " open" : "")}>
+          <button aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
+            <span>{q}</span><i aria-hidden="true" />
+          </button>
+          <div className="faq-a"><div><p>{a}</p></div></div>
+        </R>
+      ))}
+    </div>
+  );
+}
+
+function ContactForm() {
+  const [f, setF] = useState({ name: "", email: "", industry: "Education", msg: "" });
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const send = (e) => {
+    e.preventDefault();
+    const body = `Name: ${f.name}\nEmail: ${f.email}\nIndustry: ${f.industry}\n\n${f.msg}`;
+    window.location.href = `mailto:${ME.email}?subject=${encodeURIComponent("Project enquiry from " + f.name)}&body=${encodeURIComponent(body)}`;
+  };
+  return (
+    <form className="cform" onSubmit={send}>
+      <label>Your name<input required value={f.name} onChange={set("name")} placeholder="Jane Tan" /></label>
+      <label>Your email<input required type="email" value={f.email} onChange={set("email")} placeholder="jane@company.com" /></label>
+      <label>Your industry
+        <select value={f.industry} onChange={set("industry")}>
+          {INDUSTRIES.map((x) => <option key={x.name}>{x.name}</option>)}
+          <option>Other</option>
+        </select>
+      </label>
+      <label>What do you need?<textarea required rows={4} value={f.msg} onChange={set("msg")} placeholder="A booking website, a dashboard, a new look…" /></label>
+      <button className="btn primary" type="submit">Send enquiry</button>
+      <small>This opens your email app with the message ready to send.</small>
+    </form>
+  );
+}
+
 /* ───────── Page ───────── */
 export default function Portfolio() {
   const [group, setGroup] = useState("Frontend");
+  const [menu, setMenu] = useState(false);
 
   useEffect(() => {
     document.title = `${ME.name} · Freelance full stack developer`;
   }, []);
 
+  const go = () => setMenu(false);
+
   return (
     <div className="pf">
       <style>{css}</style>
+      <Progress />
 
       <header className="nav">
         <a href="#top" className="logo">{ME.name}</a>
-        <nav>
+        <button className={"burger" + (menu ? " x" : "")} aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><i /><i /><i /></button>
+        <nav className={menu ? "open" : ""} onClick={go}>
           <a href="#industries">Industries</a>
           <a href="#work">Work</a>
+          <a href="#about">About</a>
           <a href="#services">Services</a>
-          <a href="#process">Process</a>
+          <a href="#packages">Packages</a>
+          <a href="#faq">FAQ</a>
           <a href="#contact" className="pill">Hire me</a>
         </nav>
       </header>
@@ -185,64 +318,113 @@ export default function Portfolio() {
       <main id="top">
         <IndustryHero />
 
+        <div className="mq" aria-hidden="true">
+          <div className="mq-t">
+            {[0, 1].map((k) => (
+              <span key={k}>{[...TECH, ...INDUSTRIES.map((x) => x.name)].map((t) => <b key={t + k}>{t}</b>)}</span>
+            ))}
+          </div>
+        </div>
+
         <section className="facts" aria-label="At a glance">
-          <div><b>7+</b><span>industries I can build for</span></div>
-          <div><b>2</b><span>international school sites built solo</span></div>
-          <div><b>{ME.years} years</b><span>freelance full stack work</span></div>
+          <div><b><Count to={7} suffix="+" /></b><span>industries I can build for</span></div>
+          <div><b><Count to={2} /></b><span>international school sites built solo</span></div>
+          <div><b><Count to={ME.years} /> years</b><span>freelance full stack work</span></div>
           <div><b>CMS</b><span>editors your team can use</span></div>
         </section>
 
         <section id="work" className="sec">
-          <h2>Live work, built end to end</h2>
-          <p className="lead">Both sites were designed, built and launched by me alone. These are the real, running websites.</p>
+          <R as="h2">Live work, built end to end</R>
+          <R as="p" className="lead">Both sites were designed, built and launched by me alone. These are the real, running websites.</R>
           <div className="projects">
-            {PROJECTS.map((p) => (
-              <article className="proj" key={p.url} style={{ "--tint": p.tint }}>
+            {PROJECTS.map((p, i) => (
+              <R as="article" d={i * 140} className="proj" key={p.url} style={{ "--tint": p.tint }}>
                 <LivePreview url={p.url} host={p.host} />
                 <p className="tag">{p.tag}</p>
                 <h3>{p.name}</h3>
                 <p>{p.blurb}</p>
                 <ul>{p.did.map((d) => <li key={d}>{d}</li>)}</ul>
+                <div className="stack">{["React", "Python", "SQL database", "Custom CMS"].map((s) => <span key={s}>{s}</span>)}</div>
+                <p className="role"><b>My role:</b> design, front end, back end, CMS and deployment, solo.</p>
                 <a className="visit" href={p.url} target="_blank" rel="noreferrer">Visit {p.host}</a>
-              </article>
+              </R>
             ))}
           </div>
         </section>
 
         <section id="industries" className="sec tint">
-          <h2>Built around how your industry works</h2>
-          <p className="lead">The tools differ for a clinic and a car dealer. I start from your customers and design the features around them.</p>
+          <R as="h2">Built around how your industry works</R>
+          <R as="p" className="lead">The tools differ for a clinic and a car dealer. I start from your customers and design the features around them.</R>
           <div className="inds">
-            {INDUSTRIES.map((x) => (
-              <article key={x.name} className="ind" style={{ "--a": x.a }}>
+            {INDUSTRIES.map((x, i) => (
+              <R as="article" d={i * 70} key={x.name} className="ind" style={{ "--a": x.a }}>
                 <span className={"badge" + (x.done ? " done" : "")}>{x.done ? "Delivered" : "Ready to build"}</span>
                 <h3>{x.name}</h3>
                 <ul>{x.needs.map((n) => <li key={n}>{n}</li>)}</ul>
-              </article>
+              </R>
             ))}
-            <article className="ind more">
+            <R as="article" d={560} className="ind more">
               <h3>Your industry</h3>
               <p>Not listed? Tell me how your business runs and I will map it.</p>
               <a href="#contact" className="visit">Start the conversation</a>
-            </article>
+            </R>
           </div>
         </section>
 
-        <section id="services" className="sec">
-          <h2>What I can build for you</h2>
+        <section id="about" className="sec about">
+          <R className="about-l">
+            <h2>A developer who owns the whole build</h2>
+            <p>
+              I am {ME.name}, a freelance full stack developer. Over {ME.years} years I have built and shipped websites and
+              web apps from interface to database. My latest work is two international school websites in Singapore,
+              each designed, coded, deployed and handed over with a custom CMS, by me alone.
+            </p>
+            <p>
+              That experience carries to any industry: every business has customers to reach, content to manage and
+              processes to simplify. I learn yours first, then build.
+            </p>
+          </R>
+          <div className="why">
+            {WHY.map(([t, d], i) => (
+              <R key={t} d={i * 100} className="why-i">
+                <span>{i + 1}</span>
+                <div><h3>{t}</h3><p>{d}</p></div>
+              </R>
+            ))}
+          </div>
+        </section>
+
+        <section id="services" className="sec tint">
+          <R as="h2">What I can build for you</R>
           <div className="svc">
-            {SERVICES.map(([t, d, e]) => (
-              <article key={t}>
+            {SERVICES.map(([t, d, e], i) => (
+              <R as="article" d={i * 80} key={t}>
                 <h3>{t}</h3>
                 <p>{d}</p>
                 <small>{e}</small>
-              </article>
+              </R>
+            ))}
+          </div>
+        </section>
+
+        <section id="packages" className="sec">
+          <R as="h2">Ways we can work together</R>
+          <R as="p" className="lead">Every project is quoted after a short call, so you pay for what you actually need.</R>
+          <div className="pk">
+            {PACKAGES.map((p, i) => (
+              <R as="article" d={i * 120} key={p.name} className={"pk-c" + (p.pop ? " pop" : "")}>
+                {p.pop && <span className="pop-t">Most popular</span>}
+                <h3>{p.name}</h3>
+                <p>{p.line}</p>
+                <ul>{p.items.map((x) => <li key={x}>{x}</li>)}</ul>
+                <a href="#contact" className="btn">Get a quote</a>
+              </R>
             ))}
           </div>
         </section>
 
         <section className="sec tint">
-          <h2>Tools I use</h2>
+          <R as="h2">Tools I use</R>
           <div className="tabs" role="tablist">
             {Object.keys(SKILLS).map((g) => (
               <button key={g} role="tab" aria-selected={group === g} className={group === g ? "on" : ""} onClick={() => setGroup(g)}>{g}</button>
@@ -254,26 +436,42 @@ export default function Portfolio() {
         </section>
 
         <section id="process" className="sec">
-          <h2>How a project runs</h2>
+          <R as="h2">How a project runs</R>
           <ol className="steps">
             {STEPS.map(([t, d], n) => (
-              <li key={t}><span className="n">{n + 1}</span><h3>{t}</h3><p>{d}</p></li>
+              <R as="li" d={n * 130} key={t}><span className="n">{n + 1}</span><h3>{t}</h3><p>{d}</p></R>
             ))}
           </ol>
         </section>
 
+        <section id="faq" className="sec tint">
+          <R as="h2">Questions, answered</R>
+          <Faq />
+        </section>
+
         <section id="contact" className="sec contact">
-          <h2>Tell me about your business</h2>
-          <p className="lead">Share what you do and what you need. I reply within one working day.</p>
-          <a className="btn primary big" href={`mailto:${ME.email}`}>{ME.email}</a>
-          <p className="links">
-            <a href={ME.github} target="_blank" rel="noreferrer">GitHub</a>
-            <a href={ME.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-          </p>
+          <div className="contact-in">
+            <R className="contact-l">
+              <h2>Tell me about your business</h2>
+              <p className="lead">Share what you do and what you need. I reply within one working day.</p>
+              <a className="mail" href={`mailto:${ME.email}`}>{ME.email}</a>
+              <p className="links">
+                <a href={ME.github} target="_blank" rel="noreferrer">GitHub</a>
+                <a href={ME.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+              </p>
+            </R>
+            <R d={150}><ContactForm /></R>
+          </div>
         </section>
       </main>
 
-      <footer>© {new Date().getFullYear()} {ME.name}</footer>
+      <footer>
+        <div className="foot">
+          <div><b>{ME.name}</b><span>{ME.role}</span></div>
+          <nav><a href="#work">Work</a><a href="#services">Services</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav>
+        </div>
+        <p>© {new Date().getFullYear()} {ME.name}. Built with React.</p>
+      </footer>
     </div>
   );
 }
@@ -431,7 +629,6 @@ footer{padding:22px;text-align:center;color:var(--mute);font-size:.85rem}
   .svc{grid-template-columns:1fr 1fr}
   .steps{grid-template-columns:1fr 1fr;row-gap:32px}
   .steps li::before{display:none}
-  .nav nav a:not(.pill){display:none}
 }
 @media (max-width:560px){
   .inds,.svc,.steps{grid-template-columns:1fr}
@@ -529,9 +726,6 @@ footer{padding:22px;text-align:center;color:var(--mute);font-size:.85rem}
 /* Small screens: keep navigation usable and prevent floating previews
    from being clipped or overlapping the hero copy. */
 @media (max-width: 700px) {
-  .pf .nav { align-items: flex-start; gap: 12px; flex-direction: column; }
-  .pf .nav nav { width: 100%; gap: 10px; flex-wrap: wrap; font-size: .88rem; }
-  .pf .nav nav a:not(.pill) { display: inline-flex; }
   .pf .hero { padding-top: 42px; }
   .pf .hero h1 { font-size: clamp(2.25rem, 10vw, 3.5rem); }
   .pf .stage { margin: 0 8px; }
@@ -548,5 +742,121 @@ footer{padding:22px;text-align:center;color:var(--mute);font-size:.85rem}
   .pf .facts { grid-template-columns: 1fr 1fr; }
   .pf .picker button { padding: 7px 11px; }
   .pf .dash { display: none; }
+}
+
+/* ───────── Full-bleed reset (removes dark side gutters from default Vite/CRA styles) ───────── */
+html,body,#root,#__next{margin:0!important;padding:0!important;max-width:none!important;width:100%!important;min-width:0!important;display:block!important;text-align:left!important;background:#EEF2F7!important;color-scheme:light!important}
+html{scroll-behavior:smooth}
+body{place-items:initial!important;overflow-x:hidden}
+.pf{width:100%;overflow-x:clip}
+.pf button{font-family:inherit}
+.pf a,.pf a:hover{text-decoration:none}
+
+/* ───────── Motion ───────── */
+.rv{opacity:0}
+.rv.in{opacity:1;animation:revealUp .75s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes revealUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.prog{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#2F5BFF,#FFB627);transform-origin:left;z-index:30}
+.totop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#fff!important;font-size:1.2rem;z-index:20;opacity:0;transform:translateY(16px);pointer-events:none;transition:all .3s;box-shadow:0 10px 24px -10px #14213D99}
+.totop.show{opacity:1;transform:none;pointer-events:auto}
+.totop:hover{background:#2F5BFF}
+.hero{position:relative;overflow:hidden}
+.hero>*{position:relative;z-index:1}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(80px);z-index:0;pointer-events:none}
+.hero::before{width:440px;height:440px;background:color-mix(in srgb,var(--a) 24%,transparent);top:-140px;left:-120px;animation:drift 13s ease-in-out infinite alternate}
+.hero::after{width:360px;height:360px;background:color-mix(in srgb,var(--a) 16%,transparent);bottom:-120px;right:20%;animation:drift 17s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(70px,50px) scale(1.15)}}
+.stage .site{animation:bob 6s ease-in-out infinite}
+.float.dash{animation:fadeup .6s .15s both,bob 5s 1s ease-in-out infinite}
+.float.ok{animation:fadeup .6s .3s both,bob 7s 1.4s ease-in-out infinite reverse}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.mq{overflow:hidden;border-block:1px solid var(--line);background:#fff;padding:16px 0}
+.mq-t{display:flex;width:max-content;animation:mq 38s linear infinite}
+.mq:hover .mq-t{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+.mq span{display:flex}
+.mq b{display:flex;align-items:center;gap:36px;padding-right:36px;font:700 1.05rem 'Bricolage Grotesque',sans-serif;color:var(--mute);white-space:nowrap}
+.mq b::after{content:"";width:7px;height:7px;border-radius:50%;background:#2F5BFF}
+
+/* ───────── Nav: mobile menu ───────── */
+.burger{display:none;flex-direction:column;gap:5px;width:44px;height:44px;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;padding:0}
+.burger i{display:block;width:22px;height:2px;border-radius:2px;background:var(--ink);transition:transform .3s,opacity .3s}
+.burger.x i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.x i:nth-child(2){opacity:0}
+.burger.x i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* ───────── Extra sections ───────── */
+.stack{display:flex;flex-wrap:wrap;gap:6px}
+.stack span{font-size:.76rem;font-weight:500;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.proj .role{font-size:.9rem}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:start}
+.about-l p{margin:18px 0 0;color:var(--mute);font-size:1.05rem;max-width:56ch}
+.why{display:grid;gap:14px}
+.why-i{display:flex;gap:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.why-i:hover{transform:translateX(6px);border-color:#2F5BFF;box-shadow:0 16px 36px -22px #2F5BFF}
+.why-i span{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;font:700 .95rem 'Bricolage Grotesque'}
+.why-i h3{font-size:1.1rem;margin-bottom:4px}
+.why-i p{margin:0;color:var(--mute);font-size:.93rem}
+.pf .svc article{border-bottom:1px solid var(--line)}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:38px;align-items:stretch}
+.pk-c{position:relative;display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 22px;transition:transform .3s,box-shadow .3s}
+.pk-c:hover{transform:translateY(-8px);box-shadow:0 30px 50px -30px #14213D88}
+.pk-c h3{font-size:1.5rem}
+.pk-c p{margin:0;color:var(--mute)}
+.pk-c ul{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:9px;font-size:.95rem}
+.pk-c li{padding-left:24px;position:relative}
+.pk-c li::before{content:"";position:absolute;left:3px;top:.4em;width:6px;height:11px;border:solid #1FB36B;border-width:0 2.5px 2.5px 0;transform:rotate(40deg)}
+.pk-c .btn{margin-top:auto;text-align:center}
+.pk-c.pop{background:var(--ink);border-color:var(--ink);color:#fff}
+.pf .pk-c.pop h3,.pf .pk-c.pop li{color:#fff}
+.pf .pk-c.pop p{color:#C5CFE4}
+.pk-c.pop .btn{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.pop-t{position:absolute;top:-12px;left:22px;background:var(--gold);color:var(--ink);font-size:.75rem;font-weight:700;padding:4px 12px;border-radius:99px}
+.faqs{max-width:820px;margin-top:34px;display:grid;gap:12px}
+.faq{background:var(--bg);border:1px solid var(--line);border-radius:14px;transition:border-color .25s,background .25s}
+.faq.open{border-color:#2F5BFF;background:#fff}
+.faq button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;background:transparent;border:0;text-align:left;font:700 1.02rem 'DM Sans',sans-serif;color:var(--ink);cursor:pointer}
+.faq i{flex:none;position:relative;width:18px;height:18px}
+.faq i::before,.faq i::after{content:"";position:absolute;left:0;top:8px;width:18px;height:2px;background:var(--ink);transition:transform .3s}
+.faq i::after{transform:rotate(90deg)}
+.faq.open i::after{transform:rotate(0)}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.faq.open .faq-a{grid-template-rows:1fr}
+.faq-a>div{overflow:hidden}
+.faq-a p{margin:0;padding:0 20px 20px;color:var(--mute)}
+.contact{text-align:left}
+.contact-in{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:center;max-width:1100px;margin:0 auto}
+.contact .lead{margin:14px 0 26px}
+.mail{display:inline-block;font:800 clamp(1.1rem,2.4vw,1.6rem) 'Bricolage Grotesque',sans-serif;color:var(--gold)!important;border-bottom:2px solid currentColor;overflow-wrap:anywhere}
+.cform{display:grid;gap:14px;background:#fff;color:var(--ink);border-radius:20px;padding:24px;box-shadow:0 30px 60px -30px #000}
+.cform label{display:grid;gap:6px;font-size:.85rem;font-weight:700;color:var(--ink)}
+.cform input,.cform select,.cform textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font:400 .95rem 'DM Sans',sans-serif;color:var(--ink);background:#fff;transition:border-color .2s,box-shadow .2s}
+.cform input:focus,.cform select:focus,.cform textarea:focus{outline:none;border-color:#2F5BFF;box-shadow:0 0 0 4px #2F5BFF22}
+.cform .btn{cursor:pointer;font-size:1rem;color:#fff!important}
+.cform .btn:hover{background:#2F5BFF}
+.cform small{color:var(--mute);font-size:.78rem}
+.pf footer{background:#fff;border-top:1px solid var(--line);padding:34px clamp(18px,5vw,64px) 22px;text-align:left}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.foot div{display:flex;flex-direction:column}
+.foot b{font:800 1.15rem 'Bricolage Grotesque',sans-serif;color:var(--ink)}
+.foot nav{display:flex;gap:20px;flex-wrap:wrap;font-weight:500}
+.foot nav a:hover{color:#2F5BFF}
+.pf footer p{margin:22px 0 0;font-size:.82rem}
+
+/* ───────── Responsive ───────── */
+@media (max-width:980px){
+  .burger{display:flex}
+  .pf .nav{position:sticky;flex-wrap:wrap}
+  .pf .nav nav{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:#fff;border-bottom:1px solid var(--line);max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .pf .nav nav.open{max-height:460px}
+  .pf .nav nav a{display:block!important;padding:14px clamp(18px,5vw,64px);border-top:1px solid var(--line)}
+  .pf .nav nav .pill{margin:12px clamp(18px,5vw,64px);text-align:center;border-radius:12px}
+  .about,.contact-in{grid-template-columns:1fr}
+  .pk{grid-template-columns:1fr;max-width:520px}
+}
+@media (max-width:560px){
+  .stage{margin:0 4px}
+  .cform{padding:18px}
+  .totop{right:12px;bottom:12px}
 }
 `;
